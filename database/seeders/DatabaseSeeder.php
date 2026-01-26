@@ -12,12 +12,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Usuario admin
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@portfolio.com',
-            'password' => Hash::make('password123'),
-        ]);
+        // Usuario admin - solo si no existe
+        User::firstOrCreate(
+            ['email' => 'admin@portfolio.com'],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make('password123'),
+            ]
+        );
 
         // Categorías iniciales
         $categories = [
@@ -29,16 +31,21 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            Category::create($category);
+            Category::firstOrCreate(
+                ['slug' => $category['slug']],
+                $category
+            );
         }
 
-        // About inicial
-        About::create([
-            'name' => 'Tu Nombre',
-            'title' => 'Arquitecta',
-            'bio' => 'Escribe aquí tu biografía profesional...',
-            'bio_short' => 'Breve descripción para el home.',
-            'email' => 'contacto@tuportfolio.com',
-        ]);
+        // About inicial - solo si no existe
+        if (About::count() === 0) {
+            About::create([
+                'name' => 'Tu Nombre',
+                'title' => 'Arquitecta',
+                'bio' => 'Escribe aquí tu biografía profesional...',
+                'bio_short' => 'Breve descripción para el home.',
+                'email' => 'contacto@tuportfolio.com',
+            ]);
+        }
     }
 }
